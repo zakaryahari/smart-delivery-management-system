@@ -1,12 +1,22 @@
+import logging
+
 from fastapi import FastAPI
 
 from app.core.config import settings
+from app.core.handlers import register_handlers
+from app.modules.zones.router import router as zones_router
+from app.modules.clients.router import router as clients_router
+from app.modules.destinataires.router import router as destinataires_router
+from app.modules.livreurs.router import router as livreurs_router
 
+logging.basicConfig(level=logging.INFO)
 
-app = FastAPI(
-    title=settings.app_name,
-    version="1.0.0"
-)
+app = FastAPI(title=settings.app_name, version="1.0.0")
+register_handlers(app)
+app.include_router(zones_router)
+app.include_router(clients_router)
+app.include_router(destinataires_router)
+app.include_router(livreurs_router)
 
 
 @app.get("/")
