@@ -6,6 +6,7 @@ from app.core.exceptions import BusinessError, NotFoundError
 from app.modules.livreurs import repository, mapper
 from app.modules.livreurs.schema import LivreurCreate, LivreurUpdate
 from app.modules.zones import repository as zone_repository
+from app.modules.colis import repository as colis_repository
 
 logger = logging.getLogger(__name__)
 
@@ -42,6 +43,9 @@ def update(db: Session, item_id: int, data: LivreurUpdate):
         raise BusinessError("Les champs modifiés ne peuvent pas être null")
     if "id_zone" in changes and zone_repository.get_by_id(db, changes["id_zone"]) is None:
         raise NotFoundError("Zone introuvable")
+    if "id_zone" in changes and changes["id_zone"] != obj.id_zone:
+        if colis_repository.has_incompatible_assignment(db, obj.id, changes["id_zone"]):
+            raise BusinessError("Le livreur a des colis affectés dans son ancienne zone")
     repository.update(db, obj, changes)
     db.commit()
     db.refresh(obj)
