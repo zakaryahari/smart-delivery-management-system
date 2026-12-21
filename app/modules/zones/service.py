@@ -2,6 +2,7 @@ import logging
 
 from sqlalchemy.orm import Session
 
+from app.modules.zones.filters import Filters
 from app.core.exceptions import BusinessError, NotFoundError
 from app.modules.zones import repository, mapper
 from app.modules.zones.schema import ZoneCreate, ZoneUpdate
@@ -16,8 +17,9 @@ def get_or_404(db: Session, item_id: int):
     return obj
 
 
-def get_all(db: Session, offset: int, limit: int):
-    return [mapper.to_response(obj) for obj in repository.get_all(db, offset, limit)]
+def get_all(db: Session, filters: Filters):
+    rows = repository.get_all(db, filters)
+    return [mapper.to_response(row) for row in rows]
 
 
 def get_one(db: Session, item_id: int):
