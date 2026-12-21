@@ -1,6 +1,7 @@
-from fastapi import APIRouter, Depends, File, Query, Response, UploadFile
+from fastapi import APIRouter, Depends, File, Response, UploadFile
 from sqlalchemy.orm import Session
 
+from app.modules.colis.filters import Filters
 from app.database.session import get_db
 from app.modules.colis import service
 from app.modules.colis.schema import (
@@ -11,14 +12,8 @@ router = APIRouter(prefix="/api/v1/colis", tags=["Colis"])
 
 
 @router.get("", response_model=list[ColisResponse])
-def get_all(
-    offset: int = Query(0, ge=0),
-    limit: int = Query(20, ge=1, le=100),
-    id_livreur: int | None = Query(None, gt=0),
-    id_client_expediteur: int | None = Query(None, gt=0),
-    db: Session = Depends(get_db),
-):
-    return service.get_all(db, offset, limit, id_livreur, id_client_expediteur)
+def get_all(filters: Filters = Depends(), db: Session = Depends(get_db)):
+    return service.get_all(db, filters)
 
 
 @router.get("/suivi/{numero_suivi}", response_model=SuiviResponse)
