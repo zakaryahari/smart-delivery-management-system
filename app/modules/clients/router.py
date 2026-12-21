@@ -1,6 +1,7 @@
-from fastapi import APIRouter, Depends, Query, Response
+from fastapi import APIRouter, Depends, Response
 from sqlalchemy.orm import Session
 
+from app.modules.clients.filters import Filters
 from app.database.session import get_db
 from app.modules.clients import service
 from app.modules.clients.schema import ClientExpediteurCreate, ClientExpediteurUpdate, ClientExpediteurResponse
@@ -9,12 +10,8 @@ router = APIRouter(prefix="/api/v1/clients", tags=["Clients"])
 
 
 @router.get("", response_model=list[ClientExpediteurResponse])
-def get_all(
-    offset: int = Query(0, ge=0),
-    limit: int = Query(20, ge=1, le=100),
-    db: Session = Depends(get_db),
-):
-    return service.get_all(db, offset, limit)
+def get_all(filters: Filters = Depends(), db: Session = Depends(get_db)):
+    return service.get_all(db, filters)
 
 
 @router.get("/{item_id}", response_model=ClientExpediteurResponse)
