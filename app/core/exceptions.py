@@ -11,3 +11,13 @@ class NotFoundError(BusinessError):
 class ConflictError(BusinessError):
     status_code = 409
     code = "CONFLICT"
+
+
+class UnauthorizedError(BusinessError):
+    status_code = 401
+    code = "UNAUTHORIZED"
+
+
+class ForbiddenError(BusinessError):
+    status_code = 403
+    code = "FORBIDDEN"

@@ -8,3 +8,6 @@ alembic
 httpx
 python-multipart
 pytest
+PyJWT>=2.10,<3
+pwdlib[argon2]>=0.2,<1
+pytest-cov>=6,<8

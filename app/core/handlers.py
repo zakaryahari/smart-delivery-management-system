@@ -21,6 +21,12 @@ def error_response(status, code, message):
 def register_handlers(app: FastAPI):
     @app.exception_handler(BusinessError)
     async def business_error(request: Request, exc: BusinessError):
+        if exc.status_code == 401:
+            return JSONResponse(
+                status_code=401,
+                content={"error": {"code": exc.code, "message": str(exc)}},
+                headers={"WWW-Authenticate": "Bearer"},
+            )
         return error_response(exc.status_code, exc.code, str(exc))
 
     @app.exception_handler(RequestValidationError)
@@ -29,7 +35,9 @@ def register_handlers(app: FastAPI):
 
     @app.exception_handler(IntegrityError)
     async def integrity_error(request: Request, exc: IntegrityError):
-        return error_response(409, "DATA_CONFLICT", "Conflit avec les données existantes")
+        return error_response(
+            409, "DATA_CONFLICT", "Conflit avec les données existantes"
+        )
 
     @app.exception_handler(HTTPException)
     async def http_error(request: Request, exc: HTTPException):
@@ -43,4 +51,6 @@ def register_handlers(app: FastAPI):
     @app.exception_handler(Exception)
     async def unexpected_error(request: Request, exc: Exception):
         logger.error("Erreur serveur", exc_info=exc)
-        return error_response(500, "INTERNAL_ERROR", "Erreur interne du serveur")
+        return error_response(
+            500, "INTERNAL_ERROR", "Erreur interne du serveur"
+        )
