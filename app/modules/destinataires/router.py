@@ -1,12 +1,22 @@
+from app.modules.auth.dependencies import require_roles
+from app.modules.auth.model import Role
 from fastapi import APIRouter, Depends, Response
 from sqlalchemy.orm import Session
 
 from app.modules.destinataires.filters import Filters
 from app.database.session import get_db
 from app.modules.destinataires import service
-from app.modules.destinataires.schema import DestinataireCreate, DestinataireUpdate, DestinataireResponse
+from app.modules.destinataires.schema import (
+    DestinataireCreate,
+    DestinataireUpdate,
+    DestinataireResponse,
+)
 
-router = APIRouter(prefix="/api/v1/destinataires", tags=["Destinataires"])
+router = APIRouter(
+    prefix="/api/v1/destinataires",
+    dependencies=[Depends(require_roles(Role.GESTIONNAIRE))],
+    tags=["Destinataires"],
+)
 
 
 @router.get("", response_model=list[DestinataireResponse])
@@ -25,7 +35,9 @@ def create(data: DestinataireCreate, db: Session = Depends(get_db)):
 
 
 @router.patch("/{item_id}", response_model=DestinataireResponse)
-def update(item_id: int, data: DestinataireUpdate, db: Session = Depends(get_db)):
+def update(
+    item_id: int, data: DestinataireUpdate, db: Session = Depends(get_db)
+):
     return service.update(db, item_id, data)
 
 

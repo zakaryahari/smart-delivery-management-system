@@ -10,7 +10,9 @@ QUESTION = {"message": "How can I track a parcel?"}
 
 @pytest.fixture
 def configured(monkeypatch):
-    monkeypatch.setattr(settings, "url", "https://example.invalid/v1/chat/completions")
+    monkeypatch.setattr(
+        settings, "url", "https://example.invalid/v1/chat/completions"
+    )
     monkeypatch.setattr(settings, "model", "test-model")
 
 
@@ -18,11 +20,17 @@ def test_reply(client, configured, monkeypatch):
     def fake_post(url, json, headers, timeout):
         assert json["messages"][-1]["content"] == QUESTION["message"]
         assert json["model"] == "test-model"
-        data = {"choices": [{"message": {"content": "Use your tracking number."}}]}
-        return httpx.Response(200, json=data, request=httpx.Request("POST", url))
+        data = {
+            "choices": [{"message": {"content": "Use your tracking number."}}]
+        }
+        return httpx.Response(
+            200, json=data, request=httpx.Request("POST", url)
+        )
 
     monkeypatch.setattr(repository.httpx, "post", fake_post)
-    assert client.post(URL, json=QUESTION).json() == {"answer": "Use your tracking number."}
+    assert client.post(URL, json=QUESTION).json() == {
+        "answer": "Use your tracking number."
+    }
 
 
 def test_empty_message(client):

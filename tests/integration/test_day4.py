@@ -1,4 +1,4 @@
-from test_day3 import API, prepare_parcel
+from tests.integration.test_day3 import API, prepare_parcel
 
 
 def test_search(client):
@@ -8,14 +8,21 @@ def test_search(client):
         assert client.get(f"{API}/{module}?q=unknown").json() == []
     rows = client.get(f"{API}/livreurs?id_zone={driver['id_zone']}").json()
     assert rows == [driver]
-    rows = client.get(f"{API}/colis", params={"q": parcel["numero_suivi"]}).json()
+    rows = client.get(
+        f"{API}/colis", params={"q": parcel["numero_suivi"]}
+    ).json()
     assert rows == [parcel]
 
 
 def test_filters(client):
     parcel, _, _, other = prepare_parcel(client)
     url = f"{API}/colis"
-    filters = {"statut": "créé", "ville": "safi", "priorite": "normale", "q": "liv"}
+    filters = {
+        "statut": "créé",
+        "ville": "safi",
+        "priorite": "normale",
+        "q": "liv",
+    }
     assert client.get(url, params=filters).json() == [parcel]
     assert client.get(url, params={"id_zone": other["id"]}).json() == []
     assert client.get(url + "?priorite=haute").json() == []

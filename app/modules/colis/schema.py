@@ -12,7 +12,7 @@ class ColisCreate(BaseModel):
     poids: float = Field(gt=0, allow_inf_nan=False)
     priorite: Priorite = "normale"
     ville_destination: str = Field(min_length=1, max_length=100)
-    id_client_expediteur: int = Field(gt=0)
+    id_client_expediteur: int | None = Field(default=None, gt=0)
     id_destinataire: int = Field(gt=0)
     id_zone: int = Field(gt=0)
 
@@ -21,7 +21,9 @@ class ColisUpdate(BaseModel):
     description: str | None = Field(default=None, min_length=1, max_length=255)
     poids: float | None = Field(default=None, gt=0, allow_inf_nan=False)
     priorite: Priorite | None = None
-    ville_destination: str | None = Field(default=None, min_length=1, max_length=100)
+    ville_destination: str | None = Field(
+        default=None, min_length=1, max_length=100
+    )
     id_client_expediteur: int | None = Field(default=None, gt=0)
     id_destinataire: int | None = Field(default=None, gt=0)
     id_zone: int | None = Field(default=None, gt=0)
@@ -38,6 +40,7 @@ class StatutUpdate(BaseModel):
 
 class ColisResponse(ColisCreate):
     id: int
+    id_client_expediteur: int
     numero_suivi: str
     statut: Statut
     id_livreur: int | None
@@ -55,3 +58,9 @@ class SuiviResponse(BaseModel):
     statut: Statut
     ville_destination: str
     historique: list[EtapeSuivi]
+
+
+class PublicStatut(BaseModel):
+    statut: Statut
+    derniere_mise_a_jour: datetime
+    ville_destination: str

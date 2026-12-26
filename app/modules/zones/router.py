@@ -1,3 +1,5 @@
+from app.modules.auth.dependencies import require_roles
+from app.modules.auth.model import Role
 from fastapi import APIRouter, Depends, Response
 from sqlalchemy.orm import Session
 
@@ -6,7 +8,11 @@ from app.database.session import get_db
 from app.modules.zones import service
 from app.modules.zones.schema import ZoneCreate, ZoneUpdate, ZoneResponse
 
-router = APIRouter(prefix="/api/v1/zones", tags=["Zones"])
+router = APIRouter(
+    prefix="/api/v1/zones",
+    dependencies=[Depends(require_roles(Role.GESTIONNAIRE))],
+    tags=["Zones"],
+)
 
 
 @router.get("", response_model=list[ZoneResponse])
