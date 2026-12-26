@@ -1,12 +1,22 @@
+from app.modules.auth.dependencies import require_roles
+from app.modules.auth.model import Role
 from fastapi import APIRouter, Depends, Response
 from sqlalchemy.orm import Session
 
 from app.modules.clients.filters import Filters
 from app.database.session import get_db
 from app.modules.clients import service
-from app.modules.clients.schema import ClientExpediteurCreate, ClientExpediteurUpdate, ClientExpediteurResponse
+from app.modules.clients.schema import (
+    ClientExpediteurCreate,
+    ClientExpediteurUpdate,
+    ClientExpediteurResponse,
+)
 
-router = APIRouter(prefix="/api/v1/clients", tags=["Clients"])
+router = APIRouter(
+    prefix="/api/v1/clients",
+    dependencies=[Depends(require_roles(Role.GESTIONNAIRE))],
+    tags=["Clients"],
+)
 
 
 @router.get("", response_model=list[ClientExpediteurResponse])
@@ -25,7 +35,9 @@ def create(data: ClientExpediteurCreate, db: Session = Depends(get_db)):
 
 
 @router.patch("/{item_id}", response_model=ClientExpediteurResponse)
-def update(item_id: int, data: ClientExpediteurUpdate, db: Session = Depends(get_db)):
+def update(
+    item_id: int, data: ClientExpediteurUpdate, db: Session = Depends(get_db)
+):
     return service.update(db, item_id, data)
 
 

@@ -2,6 +2,7 @@
 __pycache__/
 *.py[cod]
 .pytest_cache/
+.pytest_tmp/
 
 # Virtual environment
 .venv/
@@ -25,3 +26,7 @@ Thumbs.db
 
 # Logs
 *.log
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
